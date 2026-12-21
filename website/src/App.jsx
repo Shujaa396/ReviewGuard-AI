@@ -26,8 +26,8 @@ jobs:
       - name: Run ReviewGuard AI
         uses: Shujaa396/ReviewGuard-AI@v1.0.0
         with:
-          api_key: ${"{ secrets.REVIEWGUARD_API_KEY }"}
-          github_token: ${"{ secrets.GITHUB_TOKEN }"}`;
+          api_key: \${{ secrets.REVIEWGUARD_API_KEY }}
+          github_token: \${{ secrets.GITHUB_TOKEN }}`;
 
 function App() {
   const [copied, setCopied] = useState(false);
