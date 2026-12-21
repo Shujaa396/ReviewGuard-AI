@@ -11,9 +11,9 @@ permissions:
 
 jobs:
   review:
-    # Fork pull requests do not receive repository secrets by default.
-    # This job intentionally skips when the API secret is unavailable.
-    if: ${{ secrets.REVIEWGUARD_API_KEY != '' }}
+    # This starter workflow reviews same-repository PRs only.
+    # Fork PRs are skipped because GitHub does not expose repository secrets to them.
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
     steps:
       - name: Run ReviewGuard AI
