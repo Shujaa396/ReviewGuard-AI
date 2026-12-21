@@ -37,7 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Run ReviewGuard AI
-        uses: Shujaa396/ReviewGuard-AI@v1
+        uses: Shujaa396/ReviewGuard-AI@main
         with:
           api_key: ${{ secrets.REVIEWGUARD_API_KEY }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -51,7 +51,7 @@ The action does not need a checkout step: it fetches the pull request diff throu
 | Input | Required | Default | Description |
 |---|---:|---|---|
 | `api_key` | Yes | — | OpenAI-compatible API key. |
-| `github_token` | Yes | `github.token` | Token used to read the PR and post its comment. |
+| `github_token` | Yes | — | Token used to read the PR and post its comment. |
 | `model` | No | `gpt-4o-mini` | Chat Completions model name. |
 | `api_base` | No | `https://api.openai.com/v1` | API base URL, without a trailing slash. |
 | `fail_on_findings` | No | `false` | Fail the Action if high or critical findings are returned. |
@@ -81,7 +81,7 @@ The score is an AI-assisted heuristic, not a formal proof of correctness or secu
 Requires Python 3.10+.
 
 ```bash
-python -m unittest discover -s tests -v
+PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
 Run the reviewer locally against a saved diff:
@@ -90,7 +90,7 @@ Run the reviewer locally against a saved diff:
 export REVIEWGUARD_API_KEY="your-key"
 export REVIEWGUARD_DIFF_FILE="sample.diff"
 export REVIEWGUARD_MODEL="gpt-4o-mini"
-python -m reviewguard
+PYTHONPATH=src python -m reviewguard.cli
 ```
 
 ## Development status
