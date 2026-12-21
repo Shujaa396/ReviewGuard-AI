@@ -13,7 +13,6 @@ inputs:
   github_token:
     description: GitHub token with pull request read and issue comment write permissions.
     required: true
-    default: ${{ github.token }}
   model:
     description: Chat Completions model name.
     required: false
