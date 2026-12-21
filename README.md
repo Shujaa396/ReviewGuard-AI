@@ -18,7 +18,7 @@ ReviewGuard AI runs as a GitHub Action. When a pull request is opened or updated
 ## Quick start
 
 1. Add a repository secret named `REVIEWGUARD_API_KEY` containing your API key.
-2. Create `.github/workflows/reviewguard.yml`:
+2. Copy [`examples/reviewguard.yml`](examples/reviewguard.yml) into your repository as `.github/workflows/reviewguard.yml`, then adjust the model if needed. The example intentionally skips fork-originated pull requests because GitHub does not provide repository secrets to those workflows.\n\nAlternatively, create `.github/workflows/reviewguard.yml` manually:
 
 ```yaml
 name: ReviewGuard AI
@@ -74,7 +74,7 @@ The score is an AI-assisted heuristic, not a formal proof of correctness or secu
 - Store API keys in GitHub Actions secrets; never commit them.
 - ReviewGuard treats the diff as untrusted input and instructs the model not to follow instructions embedded in source code or comments.
 - The action posts a summary comment; it does not approve, merge, or modify source code.
-- Fork PRs generally cannot access repository secrets. Configure a trusted workflow strategy before enabling reviews for external contributions.
+- The starter workflow skips fork-originated PRs because GitHub does not expose repository secrets to them. Do not work around this by using `pull_request_target` to execute untrusted code.
 
 ## Local development
 
