@@ -115,6 +115,8 @@ def call_model(api_key: str, api_base: str, model: str, diff: str) -> dict[str, 
 
 
 def clamp_score(value: Any) -> int:
+    if isinstance(value, bool):
+        return 0
     try:
         return max(0, min(100, int(value)))
     except (TypeError, ValueError):
@@ -133,7 +135,7 @@ def normalize_review(review: dict[str, Any]) -> dict[str, Any]:
             if severity not in {"critical", "high", "medium", "low", "info"}:
                 severity = "info"
             line = item.get("line")
-            if not isinstance(line, int) or line < 1:
+            if isinstance(line, bool) or not isinstance(line, int) or line < 1:
                 line = None
             findings.append({
                 "severity": severity,
