@@ -100,3 +100,21 @@ This is an initial working release. The action is designed for real pull request
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Try ReviewGuard AI
+
+Want automated AI-powered code reviews in your GitHub projects?
+
+Try ReviewGuard AI!
+
+It automatically reviews pull requests for potential bugs, security risks, maintainability issues, and testing concerns.
+
+Installation takes just a few minutes using GitHub Actions.
+
+- **GitHub repository:** https://github.com/Shujaa396/ReviewGuard-AI
+- **Download source code:** https://github.com/Shujaa396/ReviewGuard-AI/archive/refs/tags/v1.0.0.zip
+- **Latest release:** https://github.com/Shujaa396/ReviewGuard-AI/releases/tag/v1.0.0
+
+Add it to your workflow, configure your own API key as a GitHub Actions repository secret, and let ReviewGuard AI review your pull requests.
+
+Feedback and contributions are welcome!
