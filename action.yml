@@ -1,0 +1,54 @@
+name: ReviewGuard AI
+description: AI-powered pull request reviews for bugs, security, and code quality.
+author: Shujaa396
+
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  api_key:
+    description: OpenAI-compatible API key.
+    required: true
+  github_token:
+    description: GitHub token with pull request read and issue comment write permissions.
+    required: true
+    default: ${{ github.token }}
+  model:
+    description: Chat Completions model name.
+    required: false
+    default: gpt-4o-mini
+  api_base:
+    description: API base URL without trailing slash.
+    required: false
+    default: https://api.openai.com/v1
+  fail_on_findings:
+    description: Fail the action when high or critical findings are present.
+    required: false
+    default: "false"
+  max_diff_chars:
+    description: Maximum number of diff characters sent to the model.
+    required: false
+    default: "60000"
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+    - name: Run ReviewGuard
+      shell: bash
+      env:
+        REVIEWGUARD_API_KEY: ${{ inputs.api_key }}
+        REVIEWGUARD_GITHUB_TOKEN: ${{ inputs.github_token }}
+        REVIEWGUARD_MODEL: ${{ inputs.model }}
+        REVIEWGUARD_API_BASE: ${{ inputs.api_base }}
+        REVIEWGUARD_FAIL_ON_FINDINGS: ${{ inputs.fail_on_findings }}
+        REVIEWGUARD_MAX_DIFF_CHARS: ${{ inputs.max_diff_chars }}
+        GITHUB_EVENT_PATH: ${{ github.event_path }}
+        GITHUB_REPOSITORY: ${{ github.repository }}
+        GITHUB_API_URL: ${{ github.api_url }}
+      run: |
+        python "${{ github.action_path }}/src/reviewguard/cli.py"
