@@ -1,0 +1,25 @@
+name: ReviewGuard AI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: write
+
+jobs:
+  review:
+    # Fork pull requests do not receive repository secrets by default.
+    # This job intentionally skips when the API secret is unavailable.
+    if: ${{ secrets.REVIEWGUARD_API_KEY != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run ReviewGuard AI
+        uses: Shujaa396/ReviewGuard-AI@main
+        with:
+          api_key: ${{ secrets.REVIEWGUARD_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          model: gpt-4o-mini
+          fail_on_findings: "false"
