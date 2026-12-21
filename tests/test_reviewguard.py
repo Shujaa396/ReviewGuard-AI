@@ -1,6 +1,6 @@
 import unittest
 
-from reviewguard.cli import markdown_report, normalize_review
+from reviewguard.cli import MARKER, markdown_report, normalize_review
 
 
 class ReviewGuardTests(unittest.TestCase):
@@ -34,9 +34,44 @@ class ReviewGuardTests(unittest.TestCase):
     def test_report_contains_marker_and_no_findings_message(self):
         review = normalize_review({"summary": "Clean diff.", "scores": {}, "findings": []})
         report = markdown_report(review)
-        self.assertIn("<!-- reviewguard-ai-report -->", report)
+        self.assertIn(MARKER, report)
         self.assertIn("No actionable findings", report)
         self.assertIn("0/100", report)
+
+    def test_report_formats_findings_and_locations(self):
+        review = normalize_review({
+            "summary": "Potential input validation issue.",
+            "scores": {
+                "correctness": 70,
+                "security": 40,
+                "maintainability": 80,
+                "testing": 50,
+            },
+            "findings": [{
+                "severity": "high",
+                "file": "src/api.py",
+                "line": 18,
+                "title": "Validate untrusted input",
+                "explanation": "The value is used without validation.",
+                "recommendation": "Validate the value before use.",
+            }],
+        })
+        report = markdown_report(review)
+        self.assertIn("[HIGH] Validate untrusted input", report)
+        self.assertIn("src/api.py:18", report)
+        self.assertIn("Suggested fix", report)
+        self.assertEqual(review["overall"], 60)
+
+    def test_unknown_or_missing_scores_default_to_zero(self):
+        review = normalize_review({"scores": {"security": "not-a-number"}})
+        self.assertEqual(review["scores"]["security"], 0)
+        self.assertEqual(review["scores"]["correctness"], 0)
+        self.assertEqual(review["overall"], 0)
+
+    def test_too_many_findings_are_limited(self):
+        findings = [{"title": f"Finding {i}"} for i in range(75)]
+        review = normalize_review({"findings": findings})
+        self.assertEqual(len(review["findings"]), 50)
 
 
 if __name__ == "__main__":
