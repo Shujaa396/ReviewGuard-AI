@@ -19,6 +19,20 @@ class ReviewGuardTests(unittest.TestCase):
         self.assertEqual(review["scores"]["security"], 0)
         self.assertEqual(review["overall"], 60)
 
+    def test_boolean_scores_are_rejected(self):
+        review = normalize_review({
+            "scores": {
+                "correctness": True,
+                "security": False,
+                "maintainability": 80,
+                "testing": 60,
+            },
+            "findings": [],
+        })
+        self.assertEqual(review["scores"]["correctness"], 0)
+        self.assertEqual(review["scores"]["security"], 0)
+        self.assertEqual(review["overall"], 35)
+
     def test_invalid_findings_are_ignored(self):
         review = normalize_review({
             "scores": {},
@@ -30,6 +44,19 @@ class ReviewGuardTests(unittest.TestCase):
         self.assertEqual(len(review["findings"]), 1)
         self.assertEqual(review["findings"][0]["severity"], "info")
         self.assertIsNone(review["findings"][0]["line"])
+
+    def test_boolean_line_numbers_are_rejected(self):
+        review = normalize_review({
+            "scores": {},
+            "findings": [
+                {"file": "src/example.py", "line": True},
+                {"file": "src/example.py", "line": False},
+                {"file": "src/example.py", "line": 12},
+            ],
+        })
+        self.assertIsNone(review["findings"][0]["line"])
+        self.assertIsNone(review["findings"][1]["line"])
+        self.assertEqual(review["findings"][2]["line"], 12)
 
     def test_report_contains_marker_and_no_findings_message(self):
         review = normalize_review({"summary": "Clean diff.", "scores": {}, "findings": []})
